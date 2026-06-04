@@ -146,16 +146,8 @@
         </div>
         <div>
           <label class="block text-sm font-bold mb-1.5 text-ink">생년월일 <span class="text-coral-deep">*</span> <span class="text-ink-soft text-xs font-normal">(YYYY-MM-DD)</span></label>
-          <div class="flex items-center gap-2">
-            <input name="byear" inputmode="numeric" maxlength="4" required placeholder="YYYY"
-              class="date-in w-[44%] h-12 px-3 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink text-center placeholder:text-ink-soft/50" />
-            <span class="text-ink-soft font-bold">-</span>
-            <input name="bmonth" inputmode="numeric" maxlength="2" required placeholder="MM"
-              class="date-in flex-1 h-12 px-2 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink text-center placeholder:text-ink-soft/50" />
-            <span class="text-ink-soft font-bold">-</span>
-            <input name="bday" inputmode="numeric" maxlength="2" required placeholder="DD"
-              class="date-in flex-1 h-12 px-2 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink text-center placeholder:text-ink-soft/50" />
-          </div>
+          <input name="birthdate" inputmode="numeric" maxlength="10" required placeholder="예: 1995-03-15"
+            class="w-full h-12 px-4 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink tracking-wide placeholder:text-ink-soft/50 placeholder:tracking-normal" />
           <div class="grid grid-cols-2 gap-2 mt-2">
             <label class="btn cursor-pointer">
               <input type="radio" name="calendar" value="양력" class="peer sr-only" checked />
@@ -208,6 +200,7 @@
           <button type="submit" id="profileSubmit"
             class="btn flex-1 h-14 rounded-2xl bg-gold text-ink font-display text-xl shadow-pop hover:bg-gold-deep">시작하기 🍀</button>
         </div>
+        <p id="profileHint" class="hidden text-center text-xs text-ink-soft/70 mt-2.5">광고 후에 추가 완료돼요</p>
       </form>
     </section>
 
@@ -588,8 +581,9 @@
       $('#profileForm').reset();
       $('#profileEmoji').textContent='🎁';
       $('#profileTitle').innerHTML='다른 사람 운세 추가';
-      $('#profileDesc').innerHTML='추가할 사람의 정보를 입력해주세요 ✨<br/><span class="text-xs text-ink-soft/70">제출 후 10초 광고를 보면 추가돼요</span>';
-      $('#profileSubmit').innerHTML='10초 광고 보고 추가 📺';
+      $('#profileDesc').innerHTML='추가할 사람의 정보를 입력해주세요 ✨';
+      $('#profileSubmit').innerHTML='등록하기';
+      $('#profileHint').classList.remove('hidden');
       $('#profileCancel').classList.remove('hidden');
       show('profile');
     }
@@ -597,14 +591,14 @@
       const p=getPeople().find(x=>x.id===id); if(!p) return;
       closeManage();
       profileMode='edit'; editingId=id;
-      const f=$('#profileForm'); f.nickname.value=p.nickname; f.birthtime.value=p.birthtime;
-      const [yy,mm,dd]=(p.birthdate||'').split('-'); f.byear.value=yy||''; f.bmonth.value=mm||''; f.bday.value=dd||'';
+      const f=$('#profileForm'); f.nickname.value=p.nickname; f.birthtime.value=p.birthtime; f.birthdate.value=p.birthdate||'';
       const cal=f.querySelector(`input[name="calendar"][value="${p.calendar||'양력'}"]`); if(cal) cal.checked=true;
       const g=f.querySelector(`input[name="gender"][value="${p.gender}"]`); if(g) g.checked=true;
       $('#profileEmoji').textContent='✏️';
       $('#profileTitle').innerHTML='정보 수정';
       $('#profileDesc').innerHTML='바뀐 정보를 저장해요 ✨';
       $('#profileSubmit').innerHTML='저장하기 ✅';
+      $('#profileHint').classList.add('hidden');
       $('#profileCancel').classList.remove('hidden');
       show('profile');
     }
@@ -637,12 +631,12 @@
       $('#profileForm').addEventListener('submit',e=>{
         e.preventDefault();
         const fd=new FormData(e.target);
-        const yy=(fd.get('byear')||'').trim(), mm=(fd.get('bmonth')||'').trim(), dd=(fd.get('bday')||'').trim();
-        if(yy.length!==4){ toast('태어난 연도를 4자리로 입력해주세요'); $('input[name=byear]').focus(); return; }
-        const mi=+mm, di=+dd;
-        if(!(mi>=1&&mi<=12)){ toast('월은 1~12 사이로 입력해주세요'); $('input[name=bmonth]').focus(); return; }
-        if(!(di>=1&&di<=31)){ toast('일은 1~31 사이로 입력해주세요'); $('input[name=bday]').focus(); return; }
-        const birthdate=`${yy}-${String(mi).padStart(2,'0')}-${String(di).padStart(2,'0')}`;
+        const birthdate=(fd.get('birthdate')||'').trim();
+        const bm=birthdate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if(!bm){ toast('생년월일을 YYYY-MM-DD 형식으로 입력해주세요'); $('input[name=birthdate]').focus(); return; }
+        const mi=+bm[2], di=+bm[3];
+        if(!(mi>=1&&mi<=12)){ toast('월은 01~12 사이로 입력해주세요'); $('input[name=birthdate]').focus(); return; }
+        if(!(di>=1&&di<=31)){ toast('일은 01~31 사이로 입력해주세요'); $('input[name=birthdate]').focus(); return; }
         const data={ nickname:(fd.get('nickname')||'').trim()||'친구', birthdate, calendar:fd.get('calendar')||'양력', birthtime:fd.get('birthtime'), gender:fd.get('gender') };
         if(profileMode==='edit'){
           const people=getPeople().map(p=>p.id===editingId?{...p,...data}:p); savePeople(people);
@@ -676,10 +670,12 @@
       $('#manageModal').addEventListener('click',e=>{ if(e.target.id==='manageModal') closeManage(); });
       $('#addPersonBtn').addEventListener('click',startAddPerson);
 
-      // 생년월일 숫자만 + 자릿수 제한 + 자동 이동
-      const byear=$('input[name=byear]'), bmonth=$('input[name=bmonth]'), bday=$('input[name=bday]');
-      const limit=(el,max,next)=> el && el.addEventListener('input',()=>{ el.value=el.value.replace(/\D/g,'').slice(0,max); if(el.value.length>=max && next) next.focus(); });
-      limit(byear,4,bmonth); limit(bmonth,2,bday); limit(bday,2,null);
+      // 생년월일 자동 포맷: 숫자만 → YYYY-MM-DD (연도 4자리 자동 고정)
+      const bd=$('input[name=birthdate]');
+      bd && bd.addEventListener('input',()=>{ let v=bd.value.replace(/\D/g,'').slice(0,8);
+        if(v.length>6) v=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6);
+        else if(v.length>4) v=v.slice(0,4)+'-'+v.slice(4);
+        bd.value=v; });
 
       setupTear();
     }
@@ -687,7 +683,7 @@
     function boot(){
       bind();
       if(currentPerson()){ profileMode='edit'; renderHome(); }
-      else { profileMode='onboard'; $('#profileCancel').classList.add('hidden'); show('profile'); }
+      else { profileMode='onboard'; $('#profileCancel').classList.add('hidden'); $('#profileHint').classList.add('hidden'); show('profile'); }
     }
     boot();
   })();
