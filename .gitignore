@@ -6,6 +6,7 @@ serve.mjs
 screenshot.mjs
 capture-flow.mjs
 capture-extra.mjs
+test-add.mjs
 package.json
 package-lock.json
 
