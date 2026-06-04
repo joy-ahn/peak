@@ -17,6 +17,9 @@ shot-*.png
 .env.local
 .env*.local
 
+# Claude Code 로컬 설정
+.claude/
+
 # OS
 Thumbs.db
 .DS_Store

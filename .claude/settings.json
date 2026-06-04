@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "PowerShell($env:PORT=3000; Start-Process node -ArgumentList \"serve.mjs\" -WindowStyle Hidden; Start-Sleep -Seconds 2; try { \\(Invoke-WebRequest http://localhost:3000 -UseBasicParsing -TimeoutSec 5\\).StatusCode } catch { $_.Exception.Message })",
-      "PowerShell(node screenshot.mjs http://localhost:3000 shot-1-profile.png 390 844)"
-    ]
-  }
-}
