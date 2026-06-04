@@ -1,0 +1,22 @@
+# 의존성
+node_modules/
+
+# 개발/검증 도구 (배포 불필요)
+serve.mjs
+screenshot.mjs
+capture-flow.mjs
+capture-extra.mjs
+package.json
+package-lock.json
+
+# 스크린샷
+shot-*.png
+
+# 환경변수 (Phase 3에서 사용 시)
+.env
+.env.local
+.env*.local
+
+# OS
+Thumbs.db
+.DS_Store

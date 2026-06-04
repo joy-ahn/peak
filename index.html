@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>peak · 오늘의 운세 뽑기 🔮</title>
+  <meta name="description" content="peak — 오늘의 운세를 제비뽑기로! 사주 기반 6가지 운세를 뽑아보세요." />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Jua(귀여운 디스플레이) + Pretendard(본문) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint:   { light: '#D6F5EA', DEFAULT: '#7FD8BE', deep: '#4CB99A' },
+            coral:  { light: '#FFE0E6', DEFAULT: '#FF8FA3', deep: '#F26B85' },
+            lav:    { light: '#EBE3F7', DEFAULT: '#C3AED6', deep: '#A487C9' },
+            gold:   { light: '#FFF1CE', DEFAULT: '#F4C95D', deep: '#E0A92E' },
+            ink:    { DEFAULT: '#4A4458', soft: '#7A7290' },
+            cream:  '#FFF9F4',
+          },
+          fontFamily: {
+            display: ['Jua', 'sans-serif'],
+            hand: ['Gaegu', 'cursive'],
+            sans: ['Pretendard', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft:  '0 10px 30px -12px rgba(164,135,201,0.35), 0 4px 10px -6px rgba(255,143,163,0.25)',
+            pop:   '0 18px 40px -14px rgba(242,107,133,0.40), 0 6px 14px -8px rgba(164,135,201,0.30)',
+            inset: 'inset 0 2px 6px rgba(255,255,255,0.6)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root { color-scheme: light; }
+    html, body { font-family: 'Pretendard', system-ui, sans-serif; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #FFE0E6 0%, transparent 55%),
+        radial-gradient(1000px 600px at 110% 0%, #D6F5EA 0%, transparent 50%),
+        radial-gradient(900px 700px at 50% 120%, #EBE3F7 0%, transparent 55%),
+        #FFF9F4;
+      min-height: 100dvh;
+    }
+
+    /* 화면 전환 */
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeUp .45s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 둥둥 떠다니는 마스코트 */
+    .float { animation: float 4.5s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+
+    /* 반짝임 */
+    .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+    @keyframes twinkle { 0%,100% { opacity: .4; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.15); } }
+
+    /* 버튼 공통 */
+    .btn { transition: transform .12s ease, box-shadow .2s ease, background-color .2s ease; will-change: transform; }
+    .btn:hover { transform: translateY(-2px) scale(1.02); }
+    .btn:active { transform: translateY(0) scale(.97); }
+    .btn:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(164,135,201,.45); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* 제비(쪽지) */
+    .slip { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, opacity .3s ease; will-change: transform; }
+    .slip:hover { transform: translateY(-14px) rotate(-1deg); }
+    .slip:active { transform: translateY(-6px) scale(.98); }
+    .slip:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(244,201,93,.55); }
+    .slip.picked { transform: translateY(-34px) scale(1.06); z-index: 5; }
+    .slip.dim { opacity: .25; transform: translateY(6px) scale(.92); pointer-events: none; }
+
+    /* 결과 카드 뒤집기/등장 */
+    .reveal { animation: reveal .55s cubic-bezier(.2,.9,.2,1) both; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    /* 잠긴 카드 */
+    .locked-blur { filter: blur(6px); user-select: none; }
+
+    /* 광고 진행바 */
+    .ad-bar { transition: width .1s linear; }
+
+    /* 별점 */
+    .star { transition: transform .25s ease, opacity .25s ease; }
+
+    /* 색종이 conf */
+    .conf { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 2px; opacity: .9; pointer-events: none; z-index: 60; animation: drop linear forwards; }
+    @keyframes drop { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+    /* 스크롤 부드럽게 */
+    html { scroll-behavior: smooth; }
+    ::selection { background: #FFE0E6; }
+  </style>
+</head>
+
+<body class="text-ink antialiased selection:bg-coral-light">
+
+  <!-- 상단 바 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-cream/70 border-b border-white/60">
+    <div class="max-w-md mx-auto px-5 h-14 flex items-center justify-between">
+      <button id="brandBtn" class="btn flex items-center gap-1.5 font-display text-2xl tracking-tight text-ink">
+        <span class="twinkle">🔮</span>
+        <span>peak</span>
+      </button>
+      <button id="profileBtn" class="btn hidden h-9 px-3 rounded-full bg-white/80 shadow-soft text-sm font-bold text-ink-soft flex items-center gap-1.5">
+        <span id="profileBtnEmoji">🙂</span>
+        <span id="profileBtnName" class="max-w-[7rem] truncate">내 정보</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-5 pb-24 pt-6">
+
+    <!-- ============ 화면 1: 프로필 입력(온보딩) ============ -->
+    <section id="screen-profile" class="screen">
+      <div class="text-center mb-7">
+        <div class="float text-6xl mb-3">🍀</div>
+        <h1 class="font-display text-3xl text-ink leading-snug">반가워요!<br/>오늘의 운세, 뽑아볼까요?</h1>
+        <p class="text-ink-soft mt-3 text-[15px] leading-relaxed">정확한 사주 운세를 위해<br/>몇 가지만 알려주세요 ✨<br/>
+          <span class="text-xs text-ink-soft/70">(정보는 이 기기에만 안전하게 저장돼요)</span>
+        </p>
+      </div>
+
+      <form id="profileForm" class="space-y-5">
+        <!-- 닉네임 -->
+        <div>
+          <label class="block text-sm font-bold mb-1.5 text-ink">닉네임 <span class="text-coral-deep">*</span></label>
+          <input name="nickname" required maxlength="12" placeholder="예) 럭키진미"
+            class="w-full h-12 px-4 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink placeholder:text-ink-soft/50" />
+        </div>
+
+        <!-- 생년월일 -->
+        <div>
+          <label class="block text-sm font-bold mb-1.5 text-ink">생년월일 <span class="text-coral-deep">*</span></label>
+          <input name="birthdate" type="date" required
+            class="w-full h-12 px-4 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink" />
+        </div>
+
+        <!-- 태어난 시간 -->
+        <div>
+          <label class="block text-sm font-bold mb-1.5 text-ink">태어난 시간 <span class="text-ink-soft text-xs font-normal">(모르면 '모름' 선택)</span></label>
+          <select name="birthtime" required
+            class="w-full h-12 px-4 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink appearance-none">
+            <option value="모름">🤔 모름</option>
+            <option value="자시">자시 (23:00~00:59)</option>
+            <option value="축시">축시 (01:00~02:59)</option>
+            <option value="인시">인시 (03:00~04:59)</option>
+            <option value="묘시">묘시 (05:00~06:59)</option>
+            <option value="진시">진시 (07:00~08:59)</option>
+            <option value="사시">사시 (09:00~10:59)</option>
+            <option value="오시">오시 (11:00~12:59)</option>
+            <option value="미시">미시 (13:00~14:59)</option>
+            <option value="신시">신시 (15:00~16:59)</option>
+            <option value="유시">유시 (17:00~18:59)</option>
+            <option value="술시">술시 (19:00~20:59)</option>
+            <option value="해시">해시 (21:00~22:59)</option>
+          </select>
+        </div>
+
+        <!-- 성별 -->
+        <div>
+          <label class="block text-sm font-bold mb-1.5 text-ink">성별 <span class="text-coral-deep">*</span></label>
+          <div class="grid grid-cols-3 gap-2" id="genderGroup">
+            <label class="gender-opt btn cursor-pointer">
+              <input type="radio" name="gender" value="여" class="peer sr-only" required />
+              <div class="h-12 flex items-center justify-center rounded-2xl bg-white shadow-soft font-bold text-ink-soft peer-checked:bg-coral peer-checked:text-white peer-checked:shadow-pop transition">여성</div>
+            </label>
+            <label class="gender-opt btn cursor-pointer">
+              <input type="radio" name="gender" value="남" class="peer sr-only" />
+              <div class="h-12 flex items-center justify-center rounded-2xl bg-white shadow-soft font-bold text-ink-soft peer-checked:bg-mint-deep peer-checked:text-white peer-checked:shadow-pop transition">남성</div>
+            </label>
+            <label class="gender-opt btn cursor-pointer">
+              <input type="radio" name="gender" value="비공개" class="peer sr-only" />
+              <div class="h-12 flex items-center justify-center rounded-2xl bg-white shadow-soft font-bold text-ink-soft peer-checked:bg-lav-deep peer-checked:text-white peer-checked:shadow-pop transition">비공개</div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit"
+          class="btn w-full h-14 rounded-2xl bg-gold text-ink font-display text-xl shadow-pop hover:bg-gold-deep">
+          시작하기 🍀
+        </button>
+      </form>
+    </section>
+
+    <!-- ============ 화면 2: 홈 ============ -->
+    <section id="screen-home" class="screen">
+      <div class="text-center mt-2">
+        <p class="text-ink-soft font-bold text-[15px]" id="homeDate">오늘</p>
+        <h2 class="font-display text-[26px] text-ink mt-1 leading-snug">
+          <span id="homeName">친구</span>님,<br/><span id="homeHeadline">오늘은 어떤 운이 기다릴까요?</span>
+        </h2>
+      </div>
+
+      <!-- 마스코트 / 뽑기통 -->
+      <div class="relative mt-8 mb-7">
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="w-52 h-52 rounded-full bg-lav-light/60 blur-2xl"></div>
+        </div>
+        <div class="relative flex flex-col items-center">
+          <div class="float text-[88px] leading-none select-none" id="homeMascot">🎴</div>
+          <p class="mt-2 text-sm text-ink-soft">제비를 뽑으면 오늘의 운세가 열려요</p>
+        </div>
+      </div>
+
+      <!-- 운세 6종 미리보기 -->
+      <div class="grid grid-cols-3 gap-2.5 mb-8" id="homePreview"></div>
+
+      <button id="drawBtn"
+        class="btn w-full h-16 rounded-3xl bg-coral text-white font-display text-2xl shadow-pop hover:bg-coral-deep flex items-center justify-center gap-2">
+        <span>오늘의 운세 뽑기</span><span class="twinkle">✨</span>
+      </button>
+      <p id="homeSub" class="text-center text-xs text-ink-soft mt-3">하루에 한 번, 오늘의 운세를 뽑을 수 있어요</p>
+    </section>
+
+    <!-- ============ 화면 3: 제비뽑기 ============ -->
+    <section id="screen-draw" class="screen">
+      <div class="text-center mt-2 mb-7">
+        <h2 class="font-display text-2xl text-ink" id="drawTitle">마음이 가는 제비를 골라보세요 🎴</h2>
+        <p class="text-ink-soft mt-2 text-sm" id="drawHint">하나를 톡! 누르면 오늘의 운세가 시작돼요</p>
+      </div>
+
+      <!-- 제비들 -->
+      <div id="slipBoard" class="relative grid grid-cols-3 gap-3 place-items-center min-h-[260px] pt-6"></div>
+
+      <button id="redrawBack" class="btn mx-auto mt-8 block text-sm text-ink-soft underline underline-offset-4 hover:text-ink">← 돌아가기</button>
+    </section>
+
+    <!-- ============ 화면 4: 결과 ============ -->
+    <section id="screen-result" class="screen">
+      <div class="text-center mt-1 mb-2">
+        <p class="text-xs font-bold text-gold-deep tracking-widest" id="resultDate">오늘의 운세</p>
+        <h2 class="font-display text-[26px] text-ink mt-1" id="resultTitle">🎉 운세가 도착했어요!</h2>
+        <p class="text-ink-soft text-sm mt-1" id="resultSub">잠긴 운세는 광고를 보면 열려요</p>
+      </div>
+
+      <div id="resultCards" class="space-y-3.5 mt-5"></div>
+
+      <button id="goHomeBtn" class="btn mx-auto mt-8 block h-11 px-6 rounded-full bg-white shadow-soft text-sm font-bold text-ink-soft hover:text-ink">🏠 홈으로</button>
+    </section>
+
+  </main>
+
+  <!-- ============ 광고 시뮬레이션 모달 ============ -->
+  <div id="adModal" class="fixed inset-0 z-50 hidden items-center justify-center p-6 bg-ink/40 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-pop p-7 text-center reveal">
+      <div class="text-5xl float mb-3">📺</div>
+      <h3 class="font-display text-xl text-ink">광고 보는 중…</h3>
+      <p class="text-sm text-ink-soft mt-1" id="adFortuneName">운세를 여는 중</p>
+      <div class="mt-5 h-3 rounded-full bg-lav-light overflow-hidden">
+        <div id="adBar" class="ad-bar h-full w-0 rounded-full bg-gold-deep"></div>
+      </div>
+      <p class="text-xs text-ink-soft/70 mt-3" id="adCount">3</p>
+      <button id="adSkip" class="btn mt-4 text-xs text-ink-soft/60 underline underline-offset-2 hidden">건너뛰기</button>
+    </div>
+  </div>
+
+  <!-- ============ 프로필/설정 모달 ============ -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-ink/40 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-cream rounded-t-3xl sm:rounded-3xl shadow-pop p-6 reveal">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-xl text-ink">내 정보 🙂</h3>
+        <button id="profileClose" class="btn w-8 h-8 rounded-full bg-white shadow-soft text-ink-soft">✕</button>
+      </div>
+      <div id="profileSummary" class="space-y-2 text-sm"></div>
+      <div class="grid grid-cols-2 gap-2 mt-5">
+        <button id="editProfileBtn" class="btn h-11 rounded-2xl bg-white shadow-soft font-bold text-ink-soft hover:text-ink">정보 수정</button>
+        <button id="resetBtn" class="btn h-11 rounded-2xl bg-coral-light text-coral-deep shadow-soft font-bold">전체 초기화</button>
+      </div>
+      <p class="text-[11px] text-ink-soft/60 text-center mt-4">모든 정보는 이 브라우저에만 저장됩니다.</p>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed left-1/2 -translate-x-1/2 bottom-8 z-[60] hidden">
+    <div class="bg-ink text-white text-sm font-bold px-5 py-3 rounded-full shadow-pop reveal" id="toastMsg"></div>
+  </div>
+
+  <script>
+  /* ============================================================
+     peak — 오늘의 운세 뽑기 (Phase 2: 프론트엔드 + 샘플 운세)
+     Phase 3에서 generateFortunes() 내부를 /api/fortune 호출로 교체.
+  ============================================================ */
+  (() => {
+    'use strict';
+
+    const LS_PROFILE = 'peak_profile';
+    const LS_FORTUNE = 'peak_fortune'; // { date, free, fortunes:[], unlocked:[keys] }
+
+    // 운세 6종 메타
+    const TYPES = [
+      { key: 'overall', label: '전체운', emoji: '✨', color: 'gold' },
+      { key: 'love',    label: '애정운', emoji: '💕', color: 'coral' },
+      { key: 'money',   label: '금전운', emoji: '💰', color: 'gold' },
+      { key: 'work',    label: '직장운', emoji: '💼', color: 'lav' },
+      { key: 'health',  label: '건강운', emoji: '🌿', color: 'mint' },
+      { key: 'study',   label: '학업운', emoji: '📚', color: 'lav' },
+    ];
+
+    /* ---------- 유틸 ---------- */
+    const $  = (s, el=document) => el.querySelector(s);
+    const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+    const todayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+    const prettyDate = () => {
+      const d = new Date();
+      const days = ['일','월','화','수','목','금','토'];
+      return `${d.getMonth()+1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+    };
+    // 문자열 → 정수 시드
+    const hashStr = (s) => { let h = 2166136261; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+    // 시드 기반 난수 (mulberry32)
+    const seeded = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const pick = (rnd, arr) => arr[Math.floor(rnd()*arr.length)];
+
+    const getProfile  = () => { try { return JSON.parse(localStorage.getItem(LS_PROFILE)); } catch { return null; } };
+    const saveProfile = (p) => localStorage.setItem(LS_PROFILE, JSON.stringify(p));
+    const getFortune  = () => { try { return JSON.parse(localStorage.getItem(LS_FORTUNE)); } catch { return null; } };
+    const saveFortune = (f) => localStorage.setItem(LS_FORTUNE, JSON.stringify(f));
+
+    const colorMap = {
+      gold:  { bg:'bg-gold-light',  chip:'bg-gold',  text:'text-gold-deep',  ring:'ring-gold' },
+      coral: { bg:'bg-coral-light', chip:'bg-coral', text:'text-coral-deep', ring:'ring-coral' },
+      lav:   { bg:'bg-lav-light',   chip:'bg-lav',   text:'text-lav-deep',   ring:'ring-lav' },
+      mint:  { bg:'bg-mint-light',  chip:'bg-mint',  text:'text-mint-deep',  ring:'ring-mint' },
+    };
+
+    /* ---------- 샘플 운세 텍스트 풀 (Phase 3에서 AI로 대체) ---------- */
+    const POOL = {
+      overall: {
+        head: ['오늘은 흐름을 타는 날!', '잔잔하지만 단단한 하루', '작은 행운이 쌓이는 날', '에너지가 차오르는 날', '기분 좋은 변화의 신호'],
+        body: [
+          '전체적으로 균형이 잘 잡힌 하루예요. 욕심내기보다 지금 가진 것을 정돈하면 뜻밖의 기회가 따라옵니다.',
+          '오전보다 오후에 운이 살아나요. 서두르지 말고 페이스를 지키면 오늘 안에 작은 성취를 얻습니다.',
+          '주변의 도움이 들어오는 날이에요. 혼자 끌어안지 말고 한 번 더 이야기를 꺼내보세요.',
+          '예상치 못한 제안이 들어올 수 있어요. 직감이 좋다면 가볍게 한 발 내디뎌도 좋습니다.',
+        ],
+      },
+      love: {
+        head: ['설렘이 오는 날 💗', '마음이 통하는 하루', '솔직함이 통하는 날', '인연의 거리가 가까워져요'],
+        body: [
+          '먼저 다가가는 용기가 좋은 결과로 돌아와요. 솔직한 한마디가 거리를 확 좁혀줍니다.',
+          '오래 묵힌 마음을 표현하기 좋은 날. 꾸미지 않은 진심이 가장 매력적으로 보여요.',
+          '연인이 있다면 사소한 배려가 큰 감동이 됩니다. 작은 선물이나 메시지를 챙겨보세요.',
+          '새로운 인연은 익숙한 공간에서 시작돼요. 평소 가던 곳에 한 번 더 눈을 두세요.',
+        ],
+      },
+      money: {
+        head: ['지갑이 웃는 날 💰', '알뜰함이 빛나는 하루', '작은 이득이 들어와요', '돈의 흐름이 트이는 날'],
+        body: [
+          '충동구매만 피하면 평소보다 여유가 생기는 날. 미뤄둔 정산을 끝내면 마음도 가벼워져요.',
+          '예상 못 한 곳에서 작은 수입이나 환급이 들어올 수 있어요. 메일과 알림을 확인해보세요.',
+          '큰 결정은 며칠 미루는 게 좋아요. 오늘은 정보를 모으는 데 집중하면 손해를 줄입니다.',
+          '나눔이 결국 돌아오는 날. 가까운 사람에게 베푼 작은 호의가 기회로 이어집니다.',
+        ],
+      },
+      work: {
+        head: ['일이 술술 풀려요 💼', '집중력이 빛나는 날', '인정받는 하루', '한 단계 도약의 신호'],
+        body: [
+          '몰입이 잘 되는 날이에요. 어려운 일을 오전에 먼저 처리하면 하루가 가뿐해집니다.',
+          '당신의 노력이 드러나는 날. 결과를 적극적으로 공유하면 좋은 평가가 따라옵니다.',
+          '협업에서 운이 살아나요. 막히는 부분은 동료에게 먼저 물어보면 의외로 쉽게 풀립니다.',
+          '새로운 시도를 제안하기 좋은 날. 작은 아이디어라도 꺼내두면 기회로 자랍니다.',
+        ],
+      },
+      health: {
+        head: ['컨디션이 살아나요 🌿', '몸이 가벼운 하루', '쉼이 필요한 날', '활력이 차오르는 날'],
+        body: [
+          '가벼운 스트레칭과 산책이 오늘의 행운템. 몸을 풀어주면 기분까지 맑아져요.',
+          '수분을 충분히 챙기세요. 작은 습관 하나가 하루의 컨디션을 크게 좌우합니다.',
+          '무리하면 탈이 나기 쉬운 날. 30분 일찍 쉬는 게 내일의 에너지를 지켜줍니다.',
+          '햇빛을 잠깐이라도 쬐어보세요. 기분과 면역에 좋은 기운이 들어옵니다.',
+        ],
+      },
+      study: {
+        head: ['머리가 맑은 날 📚', '집중이 잘 되는 하루', '암기 운이 좋은 날', '실력이 쌓이는 날'],
+        body: [
+          '새로운 내용을 받아들이기 좋은 날. 어려운 단원을 오늘 펼치면 의외로 잘 들어와요.',
+          '짧게 자주 반복하는 전략이 통하는 날. 25분 집중 + 5분 휴식 리듬을 추천해요.',
+          '복습 운이 좋아요. 지난 내용을 다시 보면 빈틈이 채워지고 자신감이 붙습니다.',
+          '함께 공부하면 효율이 올라가요. 모르는 건 바로 질문해 막힘을 줄이세요.',
+        ],
+      },
+    };
+    const LUCKY_ITEMS  = ['따뜻한 차 ☕','노란 포스트잇 📒','작은 화분 🪴','반짝이는 액세서리 ✨','손편지 💌','초콜릿 🍫','이어폰 🎧','민트색 펜 🖊️'];
+    const LUCKY_COLORS = ['민트','코랄','라벤더','골드','크림','연분홍','하늘색'];
+
+    /* ============================================================
+       generateFortunes(profile)  ← Phase 3에서 여기만 교체
+       지금은 프로필+날짜 시드로 일관된 샘플 운세를 생성.
+    ============================================================ */
+    function generateFortunes(profile) {
+      const seedBase = hashStr(`${profile.nickname}|${profile.birthdate}|${profile.birthtime}|${todayKey()}`);
+      return TYPES.map((t, i) => {
+        const rnd = seeded(seedBase + i*7919);
+        const pool = POOL[t.key];
+        const score = 3 + Math.floor(rnd()*3); // 3~5점 (긍정 편향)
+        return {
+          key: t.key,
+          score,
+          headline: pick(rnd, pool.head),
+          body: pick(rnd, pool.body),
+          luckyItem: pick(rnd, LUCKY_ITEMS),
+          luckyColor: pick(rnd, LUCKY_COLORS),
+          luckyNumber: 1 + Math.floor(rnd()*45),
+        };
+      });
+    }
+
+    /* ---------- 화면 전환 ---------- */
+    function show(id) {
+      $$('.screen').forEach(s => s.classList.remove('active'));
+      $(`#screen-${id}`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+    }
+
+    function toast(msg) {
+      const t = $('#toast'); $('#toastMsg').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.add('hidden'), 1800);
+    }
+
+    /* ---------- 별점 렌더 ---------- */
+    function stars(n) {
+      let s = '';
+      for (let i=1;i<=5;i++) s += `<span class="star ${i<=n?'opacity-100':'opacity-25'}">⭐</span>`;
+      return `<span class="text-sm tracking-tight">${s}</span>`;
+    }
+
+    /* ---------- 홈 미리보기(6종 칩) ---------- */
+    function renderHomePreview() {
+      $('#homePreview').innerHTML = TYPES.map(t => {
+        const c = colorMap[t.color];
+        return `<div class="${c.bg} rounded-2xl py-3 flex flex-col items-center gap-1 shadow-soft">
+          <span class="text-2xl">${t.emoji}</span>
+          <span class="text-xs font-bold ${c.text}">${t.label}</span>
+        </div>`;
+      }).join('');
+    }
+
+    /* ---------- 제비뽑기 보드 ---------- */
+    const SLIP_COLORS = ['coral','mint','lav','gold','coral','mint'];
+    function renderSlips() {
+      const board = $('#slipBoard');
+      board.innerHTML = '';
+      const n = 6;
+      for (let i=0;i<n;i++) {
+        const c = colorMap[SLIP_COLORS[i]];
+        const tilt = (i % 3 - 1) * 4;
+        const slip = document.createElement('button');
+        slip.className = `slip ${c.bg} relative w-full aspect-[3/4] rounded-2xl shadow-soft flex items-center justify-center`;
+        slip.style.transform = `rotate(${tilt}deg)`;
+        slip.setAttribute('aria-label', `${i+1}번 제비`);
+        slip.innerHTML = `
+          <div class="absolute top-2 inset-x-0 flex justify-center"><span class="w-8 h-1.5 rounded-full bg-white/70"></span></div>
+          <span class="text-3xl float" style="animation-delay:${i*0.2}s">🎴</span>
+          <span class="absolute bottom-2 text-[11px] font-bold ${c.text}">제비 ${i+1}</span>`;
+        slip.addEventListener('click', () => onPickSlip(slip));
+        board.appendChild(slip);
+      }
+    }
+
+    let drawing = false;
+    function onPickSlip(slip) {
+      if (drawing) return;
+      drawing = true;
+      const all = $$('#slipBoard .slip');
+      all.forEach(s => { if (s !== slip) s.classList.add('dim'); });
+      slip.classList.add('picked');
+      slip.innerHTML = `<span class="text-4xl reveal">🎉</span>`;
+      $('#drawTitle').textContent = '두구두구… 운세를 펼치는 중!';
+      $('#drawHint').textContent = '✨';
+      setTimeout(() => { drawing = false; openResultFlow(true); }, 950);
+    }
+
+    /* ---------- 결과 카드 ---------- */
+    function renderResultCards() {
+      const data = getFortune();
+      const wrap = $('#resultCards');
+      wrap.innerHTML = '';
+      TYPES.forEach((t, idx) => {
+        const f = data.fortunes.find(x => x.key === t.key);
+        const c = colorMap[t.color];
+        const isUnlocked = data.unlocked.includes(t.key);
+        const isFree = data.free === t.key;
+        const card = document.createElement('div');
+        card.className = `reveal relative rounded-3xl ${c.bg} shadow-soft overflow-hidden`;
+        card.style.animationDelay = `${idx*0.06}s`;
+
+        if (isUnlocked) {
+          card.innerHTML = `
+            <div class="p-5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-3xl">${t.emoji}</span>
+                  <div>
+                    <p class="font-display text-lg text-ink leading-none">${t.label}</p>
+                    <div class="mt-1">${stars(f.score)}</div>
+                  </div>
+                </div>
+                ${isFree ? `<span class="text-[10px] font-bold ${c.text} ${c.bg} ring-1 ${c.ring} px-2 py-1 rounded-full">오늘의 첫 운세</span>` : ''}
+              </div>
+              <p class="font-hand text-xl text-ink mt-3 leading-snug">“${f.headline}”</p>
+              <p class="text-[14px] text-ink-soft leading-relaxed mt-1.5">${f.body}</p>
+              <div class="flex flex-wrap gap-1.5 mt-3.5">
+                <span class="text-[11px] font-bold ${c.text} bg-white/70 px-2.5 py-1 rounded-full">행운템 ${f.luckyItem}</span>
+                <span class="text-[11px] font-bold ${c.text} bg-white/70 px-2.5 py-1 rounded-full">행운색 ${f.luckyColor}</span>
+                <span class="text-[11px] font-bold ${c.text} bg-white/70 px-2.5 py-1 rounded-full">행운숫자 ${f.luckyNumber}</span>
+              </div>
+            </div>`;
+        } else {
+          card.innerHTML = `
+            <div class="p-5">
+              <div class="flex items-center justify-between locked-blur" aria-hidden="true">
+                <div class="flex items-center gap-2">
+                  <span class="text-3xl">${t.emoji}</span>
+                  <div>
+                    <p class="font-display text-lg text-ink leading-none">${t.label}</p>
+                    <div class="mt-1">${stars(4)}</div>
+                  </div>
+                </div>
+              </div>
+              <p class="font-hand text-xl text-ink mt-3 leading-snug locked-blur" aria-hidden="true">“오늘의 ${t.label}은 두근두근…”</p>
+              <p class="text-[14px] text-ink-soft leading-relaxed mt-1.5 locked-blur" aria-hidden="true">광고를 보면 이 운세가 활짝 열려요. 행운템과 행운숫자까지 확인해보세요.</p>
+            </div>
+            <button class="unlock-btn btn absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/45 backdrop-blur-[2px]" data-key="${t.key}">
+              <span class="text-3xl">🔒</span>
+              <span class="h-10 px-5 flex items-center rounded-full ${c.chip} text-white font-bold text-sm shadow-pop">📺 광고 보고 ${t.label} 열기</span>
+            </button>`;
+        }
+        wrap.appendChild(card);
+      });
+      $$('#resultCards .unlock-btn').forEach(b => b.addEventListener('click', () => runAd(b.dataset.key)));
+    }
+
+    /* ---------- 광고 시뮬레이션 ---------- */
+    function runAd(key) {
+      const t = TYPES.find(x => x.key === key);
+      const modal = $('#adModal');
+      const bar = $('#adBar');
+      const count = $('#adCount');
+      $('#adFortuneName').textContent = `${t.emoji} ${t.label}을 여는 중…`;
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      bar.style.width = '0%';
+      let pct = 0, sec = 3;
+      count.textContent = sec;
+      const step = () => {
+        pct += 100/30; // 3초
+        bar.style.width = Math.min(pct,100) + '%';
+        const remain = Math.ceil((100-pct)/ (100/3));
+        count.textContent = Math.max(remain, 0);
+        if (pct < 100) { runAd._t = setTimeout(step, 100); }
+        else {
+          const data = getFortune();
+          if (!data.unlocked.includes(key)) data.unlocked.push(key);
+          saveFortune(data);
+          modal.classList.add('hidden'); modal.classList.remove('flex');
+          renderResultCards();
+          burst();
+          toast(`${t.label} 오픈! ${t.emoji}`);
+        }
+      };
+      step();
+    }
+
+    /* ---------- 색종이 효과 ---------- */
+    function burst() {
+      const colors = ['#FF8FA3','#7FD8BE','#C3AED6','#F4C95D','#FFB3C1'];
+      for (let i=0;i<26;i++){
+        const c = document.createElement('div');
+        c.className = 'conf';
+        c.style.left = Math.random()*100 + 'vw';
+        c.style.background = colors[i%colors.length];
+        c.style.animationDuration = (1.6 + Math.random()*1.2) + 's';
+        c.style.animationDelay = (Math.random()*0.3) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3200);
+      }
+    }
+
+    /* ---------- 결과 진입 (drawNow=true면 새로 뽑기) ---------- */
+    function openResultFlow(drawNow) {
+      const profile = getProfile();
+      let data = getFortune();
+      const isFreshDraw = drawNow && (!data || data.date !== todayKey());
+
+      if (!data || data.date !== todayKey()) {
+        const fortunes = generateFortunes(profile);
+        const freeKey = TYPES[Math.floor(seeded(hashStr(todayKey()+profile.nickname))()*TYPES.length)].key;
+        data = { date: todayKey(), free: freeKey, fortunes, unlocked: [freeKey] };
+        saveFortune(data);
+      }
+      $('#resultDate').textContent = `${prettyDate()} · 오늘의 운세`;
+      renderResultCards();
+      show('result');
+      if (isFreshDraw) setTimeout(burst, 200);
+    }
+
+    /* ---------- 홈 렌더 ---------- */
+    function renderHome() {
+      const p = getProfile();
+      $('#homeName').textContent = p.nickname;
+      $('#homeDate').textContent = prettyDate();
+      $('#profileBtnName').textContent = p.nickname;
+      $('#profileBtnEmoji').textContent = p.gender === '여' ? '👧' : p.gender === '남' ? '👦' : '🙂';
+      $('#profileBtn').classList.remove('hidden');
+
+      const drawn = getFortune();
+      const doneToday = drawn && drawn.date === todayKey();
+      if (doneToday) {
+        $('#drawBtn').querySelector('span').textContent = '오늘의 운세 다시 보기';
+        $('#homeHeadline').textContent = '오늘의 운세가 준비돼 있어요!';
+        $('#homeSub').textContent = '뽑은 운세를 다시 볼 수 있어요 (내일 또 뽑기!)';
+      } else {
+        $('#drawBtn').querySelector('span').textContent = '오늘의 운세 뽑기';
+        $('#homeHeadline').textContent = '오늘은 어떤 운이 기다릴까요?';
+        $('#homeSub').textContent = '하루에 한 번, 오늘의 운세를 뽑을 수 있어요';
+      }
+      renderHomePreview();
+    }
+
+    /* ---------- 프로필 모달 ---------- */
+    function openProfileModal() {
+      const p = getProfile(); if (!p) return;
+      $('#profileSummary').innerHTML = `
+        <div class="flex justify-between bg-white rounded-2xl px-4 py-3 shadow-soft"><span class="text-ink-soft">닉네임</span><b class="text-ink">${p.nickname}</b></div>
+        <div class="flex justify-between bg-white rounded-2xl px-4 py-3 shadow-soft"><span class="text-ink-soft">생년월일</span><b class="text-ink">${p.birthdate}</b></div>
+        <div class="flex justify-between bg-white rounded-2xl px-4 py-3 shadow-soft"><span class="text-ink-soft">태어난 시간</span><b class="text-ink">${p.birthtime}</b></div>
+        <div class="flex justify-between bg-white rounded-2xl px-4 py-3 shadow-soft"><span class="text-ink-soft">성별</span><b class="text-ink">${p.gender}</b></div>`;
+      const m = $('#profileModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeProfileModal() { const m = $('#profileModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function fillProfileForm(p) {
+      if (!p) return;
+      const f = $('#profileForm');
+      f.nickname.value = p.nickname;
+      f.birthdate.value = p.birthdate;
+      f.birthtime.value = p.birthtime;
+      const g = f.querySelector(`input[name="gender"][value="${p.gender}"]`);
+      if (g) g.checked = true;
+    }
+
+    /* ---------- 이벤트 바인딩 ---------- */
+    function bind() {
+      // 프로필 제출
+      $('#profileForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const p = {
+          nickname: (fd.get('nickname')||'').trim() || '친구',
+          birthdate: fd.get('birthdate'),
+          birthtime: fd.get('birthtime'),
+          gender: fd.get('gender'),
+        };
+        saveProfile(p);
+        renderHome();
+        show('home');
+        toast(`${p.nickname}님, 환영해요! 🍀`);
+      });
+
+      // 뽑기 시작
+      $('#drawBtn').addEventListener('click', () => {
+        const drawn = getFortune();
+        if (drawn && drawn.date === todayKey()) { openResultFlow(false); return; } // 이미 뽑음 → 결과
+        $('#drawTitle').textContent = '마음이 가는 제비를 골라보세요 🎴';
+        $('#drawHint').textContent = '하나를 톡! 누르면 오늘의 운세가 시작돼요';
+        renderSlips();
+        show('draw');
+      });
+
+      $('#redrawBack').addEventListener('click', () => show('home'));
+      $('#goHomeBtn').addEventListener('click', () => { renderHome(); show('home'); });
+
+      // 브랜드 → 홈
+      $('#brandBtn').addEventListener('click', () => { if (getProfile()) { renderHome(); show('home'); } });
+
+      // 프로필 모달
+      $('#profileBtn').addEventListener('click', openProfileModal);
+      $('#profileClose').addEventListener('click', closeProfileModal);
+      $('#profileModal').addEventListener('click', (e) => { if (e.target.id === 'profileModal') closeProfileModal(); });
+      $('#editProfileBtn').addEventListener('click', () => { closeProfileModal(); fillProfileForm(getProfile()); show('profile'); });
+      $('#resetBtn').addEventListener('click', () => {
+        if (confirm('모든 정보와 오늘의 운세 기록을 지울까요?')) {
+          localStorage.removeItem(LS_PROFILE);
+          localStorage.removeItem(LS_FORTUNE);
+          closeProfileModal();
+          $('#profileBtn').classList.add('hidden');
+          $('#profileForm').reset();
+          show('profile');
+          toast('초기화 완료 ✨');
+        }
+      });
+
+      // 광고 모달 바깥 클릭 방지(진행 중) — 아무 동작 안 함
+    }
+
+    /* ---------- 부팅 ---------- */
+    function boot() {
+      bind();
+      const p = getProfile();
+      if (p) { renderHome(); show('home'); }
+      else   { show('profile'); }
+    }
+    boot();
+  })();
+  </script>
+</body>
+</html>
