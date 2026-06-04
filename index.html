@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <title>peak · 오늘의 운세 뽑기 🎟️</title>
   <meta name="description" content="peak — 럭키 쿠폰을 뜯어 오늘의 운세를 확인하세요! 사주 기반 6가지 운세." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%AE%3C/text%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -116,7 +117,7 @@
   <header class="sticky top-0 z-40 backdrop-blur-md bg-cream/70 border-b border-white/60">
     <div class="max-w-md mx-auto px-5 h-14 flex items-center justify-between">
       <button id="brandBtn" class="btn flex items-center gap-1.5 font-display text-2xl tracking-tight text-ink">
-        <span class="twinkle">🎟️</span><span>peak</span>
+        <span class="twinkle">🔮</span><span>peak</span>
       </button>
       <button id="manageBtn" class="btn hidden h-9 px-3 rounded-full bg-white/80 shadow-soft text-sm font-bold text-ink-soft flex items-center gap-1.5">
         <span id="manageEmoji">🙂</span>
@@ -130,7 +131,7 @@
     <!-- ===== 화면 1: 프로필 입력 ===== -->
     <section id="screen-profile" class="screen">
       <div class="text-center mb-6">
-        <div class="float text-6xl mb-3" id="profileEmoji">🍀</div>
+        <div class="float text-6xl mb-3" id="profileEmoji">🎟️</div>
         <h1 class="font-display text-3xl text-ink leading-snug" id="profileTitle">반가워요!<br/>오늘의 운세, 뽑아볼까요?</h1>
         <p class="text-ink-soft mt-3 text-[15px] leading-relaxed" id="profileDesc">정확한 사주 운세를 위해<br/>몇 가지만 알려주세요 ✨<br/>
           <span class="text-xs text-ink-soft/70">(정보는 이 기기에만 안전하게 저장돼요)</span>
@@ -140,13 +141,31 @@
       <form id="profileForm" class="space-y-5">
         <div>
           <label class="block text-sm font-bold mb-1.5 text-ink">닉네임 <span class="text-coral-deep">*</span></label>
-          <input name="nickname" required maxlength="12" placeholder="예) 럭키진미"
+          <input name="nickname" required maxlength="12" placeholder="럭키"
             class="w-full h-12 px-4 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink placeholder:text-ink-soft/50" />
         </div>
         <div>
-          <label class="block text-sm font-bold mb-1.5 text-ink">생년월일 <span class="text-coral-deep">*</span></label>
-          <input name="birthdate" type="date" required
-            class="w-full h-12 px-4 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink" />
+          <label class="block text-sm font-bold mb-1.5 text-ink">생년월일 <span class="text-coral-deep">*</span> <span class="text-ink-soft text-xs font-normal">(YYYY-MM-DD)</span></label>
+          <div class="flex items-center gap-2">
+            <input name="byear" inputmode="numeric" maxlength="4" required placeholder="YYYY"
+              class="date-in w-[44%] h-12 px-3 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink text-center placeholder:text-ink-soft/50" />
+            <span class="text-ink-soft font-bold">-</span>
+            <input name="bmonth" inputmode="numeric" maxlength="2" required placeholder="MM"
+              class="date-in flex-1 h-12 px-2 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink text-center placeholder:text-ink-soft/50" />
+            <span class="text-ink-soft font-bold">-</span>
+            <input name="bday" inputmode="numeric" maxlength="2" required placeholder="DD"
+              class="date-in flex-1 h-12 px-2 rounded-2xl bg-white shadow-soft border-2 border-transparent focus:border-lav focus:outline-none transition text-ink text-center placeholder:text-ink-soft/50" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-2">
+            <label class="btn cursor-pointer">
+              <input type="radio" name="calendar" value="양력" class="peer sr-only" checked />
+              <div class="h-11 flex items-center justify-center rounded-2xl bg-white shadow-soft font-bold text-sm text-ink-soft peer-checked:bg-lav peer-checked:text-white peer-checked:shadow-pop transition">양력</div>
+            </label>
+            <label class="btn cursor-pointer">
+              <input type="radio" name="calendar" value="음력" class="peer sr-only" />
+              <div class="h-11 flex items-center justify-center rounded-2xl bg-white shadow-soft font-bold text-sm text-ink-soft peer-checked:bg-lav peer-checked:text-white peer-checked:shadow-pop transition">음력</div>
+            </label>
+          </div>
         </div>
         <div>
           <label class="block text-sm font-bold mb-1.5 text-ink">태어난 시간 <span class="text-ink-soft text-xs font-normal">(모르면 '모름')</span></label>
@@ -256,7 +275,7 @@
     <section id="screen-result" class="screen">
       <div class="text-center mt-1 mb-2">
         <p class="text-xs font-bold text-gold-deep tracking-widest" id="resultDate">오늘의 운세</p>
-        <h2 class="font-display text-[26px] text-ink mt-1" id="resultTitle">🎉 쿠폰 당첨!</h2>
+        <h2 class="font-display text-[26px] text-ink mt-1" id="resultTitle">🔮 오늘의 첫 운세!</h2>
         <p class="text-ink-soft text-sm mt-1" id="resultSub">광고를 보면 나머지 운세가 한 번에 열려요</p>
       </div>
 
@@ -362,7 +381,7 @@
 
     /* === generateFortunes(person) — Phase 3에서 /api/fortune 호출로 교체 === */
     function generateFortunes(person) {
-      const base = hashStr(`${person.nickname}|${person.birthdate}|${person.birthtime}|${todayKey()}`);
+      const base = hashStr(`${person.nickname}|${person.birthdate}|${person.calendar||'양력'}|${person.birthtime}|${todayKey()}`);
       return TYPES.map((t,i) => {
         const rnd = seeded(base + i*7919); const pool = POOL[t.key];
         return { key:t.key, score:3+Math.floor(rnd()*3), headline:pick(rnd,pool.head), body:pick(rnd,pool.body),
@@ -493,7 +512,7 @@
             <div><p class="font-display text-lg text-ink leading-none">${t.label}</p><div class="mt-1">${stars(f.score)}</div></div></div>
           ${isFree?`<span class="text-[10px] font-bold ${c.text} bg-white/80 ring-1 ${c.ring} px-2 py-1 rounded-full">오늘의 첫 운세</span>`:''}
         </div>
-        <p class="font-hand text-xl text-ink mt-3 leading-snug">“${f.headline}”</p>
+        <p class="font-display text-lg text-coral-deep mt-3 leading-snug">“${f.headline}”</p>
         <p class="text-[14px] text-ink-soft leading-relaxed mt-1.5">${f.body}</p>
         <div class="flex flex-wrap gap-1.5 mt-3.5">
           <span class="text-[11px] font-bold ${c.text} bg-white/70 px-2.5 py-1 rounded-full">행운템 ${f.luckyItem}</span>
@@ -516,7 +535,7 @@
         <div class="mb-1">${stars(Math.round(avg))}</div>
         <p class="font-display text-lg text-coral-deep mt-2">${tier.t}</p>
         <p class="text-[14px] text-ink-soft mt-1">${tier.m}</p>
-        <div class="mt-4 bg-white/70 rounded-2xl px-4 py-3"><p class="font-hand text-lg text-ink leading-snug">${quote}</p></div>
+        <div class="mt-4 bg-white/70 rounded-2xl px-4 py-3"><p class="font-display text-base text-ink-soft leading-snug">${quote}</p></div>
       </div>`;
     }
     function countUp(target){
@@ -535,7 +554,7 @@
         const avg=data.fortunes.reduce((s,f)=>s+f.score,0)/data.fortunes.length;
         setTimeout(()=>countUp(Math.round(avg/5*100)),250);
       }else{
-        $('#resultTitle').textContent='🎉 쿠폰 당첨!';
+        $('#resultTitle').textContent='🔮 오늘의 첫 운세!';
         $('#resultSub').textContent='광고를 보면 나머지 운세가 한 번에 열려요';
         const freeT=TYPES.find(t=>t.key===data.free); const freeF=data.fortunes.find(x=>x.key===data.free);
         wrap.insertAdjacentHTML('beforeend', fortuneCard(freeT,freeF,true));
@@ -578,7 +597,9 @@
       const p=getPeople().find(x=>x.id===id); if(!p) return;
       closeManage();
       profileMode='edit'; editingId=id;
-      const f=$('#profileForm'); f.nickname.value=p.nickname; f.birthdate.value=p.birthdate; f.birthtime.value=p.birthtime;
+      const f=$('#profileForm'); f.nickname.value=p.nickname; f.birthtime.value=p.birthtime;
+      const [yy,mm,dd]=(p.birthdate||'').split('-'); f.byear.value=yy||''; f.bmonth.value=mm||''; f.bday.value=dd||'';
+      const cal=f.querySelector(`input[name="calendar"][value="${p.calendar||'양력'}"]`); if(cal) cal.checked=true;
       const g=f.querySelector(`input[name="gender"][value="${p.gender}"]`); if(g) g.checked=true;
       $('#profileEmoji').textContent='✏️';
       $('#profileTitle').innerHTML='정보 수정';
@@ -595,7 +616,7 @@
         row.className=`flex items-center gap-3 bg-white rounded-2xl px-4 py-3 shadow-soft ${active?'ring-2 ring-coral':''}`;
         row.innerHTML=`<span class="text-2xl">${genderEmoji(p.gender)}</span>
           <div class="flex-1 min-w-0"><p class="font-bold text-ink truncate">${p.nickname} ${active?'<span class=\"text-[10px] text-coral-deep\">· 보는 중</span>':''}</p>
-            <p class="text-xs text-ink-soft">${p.birthdate} · ${p.birthtime} · ${p.gender}</p></div>`;
+            <p class="text-xs text-ink-soft">${p.birthdate}${p.calendar?' ('+p.calendar+')':''} · ${p.birthtime} · ${p.gender}</p></div>`;
         const actions=document.createElement('div'); actions.className='flex items-center gap-1.5';
         if(!active){ const sw=document.createElement('button'); sw.className='btn text-xs font-bold text-coral-deep bg-coral-light px-2.5 py-1.5 rounded-full'; sw.textContent='선택'; sw.addEventListener('click',()=>{ setCurrentId(p.id); renderManage(); renderHome(); openManage(); }); actions.appendChild(sw); }
         const ed=document.createElement('button'); ed.className='btn w-8 h-8 rounded-full bg-lav-light text-lav-deep text-sm'; ed.textContent='✏️'; ed.addEventListener('click',()=>startEdit(p.id)); actions.appendChild(ed);
@@ -616,7 +637,13 @@
       $('#profileForm').addEventListener('submit',e=>{
         e.preventDefault();
         const fd=new FormData(e.target);
-        const data={ nickname:(fd.get('nickname')||'').trim()||'친구', birthdate:fd.get('birthdate'), birthtime:fd.get('birthtime'), gender:fd.get('gender') };
+        const yy=(fd.get('byear')||'').trim(), mm=(fd.get('bmonth')||'').trim(), dd=(fd.get('bday')||'').trim();
+        if(yy.length!==4){ toast('태어난 연도를 4자리로 입력해주세요'); $('input[name=byear]').focus(); return; }
+        const mi=+mm, di=+dd;
+        if(!(mi>=1&&mi<=12)){ toast('월은 1~12 사이로 입력해주세요'); $('input[name=bmonth]').focus(); return; }
+        if(!(di>=1&&di<=31)){ toast('일은 1~31 사이로 입력해주세요'); $('input[name=bday]').focus(); return; }
+        const birthdate=`${yy}-${String(mi).padStart(2,'0')}-${String(di).padStart(2,'0')}`;
+        const data={ nickname:(fd.get('nickname')||'').trim()||'친구', birthdate, calendar:fd.get('calendar')||'양력', birthtime:fd.get('birthtime'), gender:fd.get('gender') };
         if(profileMode==='edit'){
           const people=getPeople().map(p=>p.id===editingId?{...p,...data}:p); savePeople(people);
           localStorage.removeItem(fKey(editingId)); // 정보 바뀌면 오늘 운세 재생성
@@ -648,6 +675,11 @@
       $('#manageClose').addEventListener('click',closeManage);
       $('#manageModal').addEventListener('click',e=>{ if(e.target.id==='manageModal') closeManage(); });
       $('#addPersonBtn').addEventListener('click',startAddPerson);
+
+      // 생년월일 숫자만 + 자릿수 제한 + 자동 이동
+      const byear=$('input[name=byear]'), bmonth=$('input[name=bmonth]'), bday=$('input[name=bday]');
+      const limit=(el,max,next)=> el && el.addEventListener('input',()=>{ el.value=el.value.replace(/\D/g,'').slice(0,max); if(el.value.length>=max && next) next.focus(); });
+      limit(byear,4,bmonth); limit(bmonth,2,bday); limit(bday,2,null);
 
       setupTear();
     }
