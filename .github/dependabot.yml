@@ -1,0 +1,34 @@
+# Dependabot 설정
+# - 매주 월요일 오전 9시(한국시간) 의존성 업데이트를 자동 확인하고
+#   새 버전이 있으면 자동으로 PR(업데이트 제안)을 올려줍니다.
+# - 보안 취약점 알림/자동수정 PR은 GitHub 저장소 Settings의
+#   "Dependabot alerts" + "Dependabot security updates" 토글로 켭니다(아래 안내 참고).
+version: 2
+updates:
+  # npm 패키지 (현재는 로컬 검증용 puppeteer-core. Phase 3에서 백엔드 의존성 추가 시 자동 감시)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    labels:
+      - "dependencies"
+      - "security"
+
+  # GitHub Actions 워크플로 (앞으로 CI 추가 시 액션 버전도 자동 최신화)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "github-actions"
