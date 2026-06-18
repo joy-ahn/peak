@@ -274,7 +274,13 @@
 
       <div id="resultCards" class="space-y-3.5 mt-5"></div>
 
-      <button id="goHomeBtn" class="btn mx-auto mt-8 block h-11 px-6 rounded-full bg-white shadow-soft text-sm font-bold text-ink-soft hover:text-ink">🏠 홈으로</button>
+      <div class="mt-8 flex flex-col items-center gap-3">
+        <div id="shareRow" class="flex w-full gap-2 hidden">
+          <button id="shareBtn" class="btn flex-1 h-14 rounded-2xl bg-coral text-white font-display text-lg shadow-pop hover:bg-coral-deep flex items-center justify-center gap-1.5">결과 공유하기 <span>💌</span></button>
+          <button id="saveImgBtn" class="btn h-14 px-5 rounded-2xl bg-white shadow-soft font-bold text-ink-soft hover:text-ink flex items-center justify-center gap-1.5">이미지 <span>📸</span></button>
+        </div>
+        <button id="goHomeBtn" class="btn h-11 px-6 rounded-full bg-white shadow-soft text-sm font-bold text-ink-soft hover:text-ink">🏠 홈으로</button>
+      </div>
     </section>
 
   </main>
@@ -542,6 +548,7 @@
       if(data.opened){
         $('#resultTitle').textContent='🎉 오늘의 운세 전체 공개!';
         $('#resultSub').textContent='6가지 운세와 종합 점수를 확인하세요';
+        $('#shareRow').classList.remove('hidden');
         wrap.insertAdjacentHTML('beforeend', finaleCard(data,p));
         TYPES.forEach(t=>{ const f=data.fortunes.find(x=>x.key===t.key); wrap.insertAdjacentHTML('beforeend', fortuneCard(t,f,data.free===t.key)); });
         const avg=data.fortunes.reduce((s,f)=>s+f.score,0)/data.fortunes.length;
@@ -549,6 +556,7 @@
       }else{
         $('#resultTitle').textContent='🔮 오늘의 첫 운세!';
         $('#resultSub').textContent='광고를 보면 나머지 운세가 한 번에 열려요';
+        $('#shareRow').classList.add('hidden');
         const freeT=TYPES.find(t=>t.key===data.free); const freeF=data.fortunes.find(x=>x.key===data.free);
         wrap.insertAdjacentHTML('beforeend', fortuneCard(freeT,freeF,true));
         // 전체 열기 CTA
@@ -570,6 +578,82 @@
       const p=currentPerson(); ensureToday(p);
       renderResult(); show('result');
       if(fresh) setTimeout(burst,150);
+    }
+
+    /* ---- 공유 / 이미지 저장 ---- */
+    // 실제 토스 미니앱에서는 navigator.share 대신 토스 공유 SDK로 교체하세요.
+    const shareUrl = () => location.origin + location.pathname;
+    function tierOf(total){
+      if(total>=90) return {e:'🎊',t:'운수대통!'};
+      if(total>=80) return {e:'✨',t:'아주 좋은 날!'};
+      if(total>=70) return {e:'🍀',t:'행운 가득!'};
+      return {e:'🌤️',t:'단단한 하루'};
+    }
+    function totalScore(data){
+      const avg=data.fortunes.reduce((s,f)=>s+f.score,0)/data.fortunes.length;
+      return { avg, total:Math.round(avg/5*100) };
+    }
+    function buildShareText(p,data){
+      const { total }=totalScore(data); const tier=tierOf(total);
+      const ov=data.fortunes.find(f=>f.key==='overall')||data.fortunes[0];
+      return `🔮 peak 오늘의 운세\n${p.nickname}님의 종합운세 ${total}점 — ${tier.t} ${tier.e}\n행운색 ${ov.luckyColor} · 행운숫자 ${ov.luckyNumber}\n\n나도 오늘의 운세 뽑기 👇`;
+    }
+    async function shareResult(){
+      const p=currentPerson(); const data=p&&getF(p.id);
+      if(!data||!data.opened){ toast('먼저 전체 운세를 열어주세요'); return; }
+      const text=buildShareText(p,data); const url=shareUrl();
+      if(navigator.share){
+        try{ await navigator.share({ title:'peak · 오늘의 운세', text, url }); }
+        catch(e){ if(e&&e.name!=='AbortError') toast('공유를 취소했어요'); }
+        return;
+      }
+      try{ await navigator.clipboard.writeText(`${text}\n${url}`); toast('공유 문구를 복사했어요! 📋'); }
+      catch{ toast('이 브라우저에선 공유가 어려워요'); }
+    }
+    function roundRect(ctx,x,y,w,h,r){
+      ctx.beginPath(); ctx.moveTo(x+r,y);
+      ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+      ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+    }
+    async function saveResultImage(){
+      const p=currentPerson(); const data=p&&getF(p.id);
+      if(!data||!data.opened){ toast('먼저 전체 운세를 열어주세요'); return; }
+      try{
+        if(document.fonts&&document.fonts.ready){ try{ await document.fonts.ready; }catch{} }
+        const { avg, total }=totalScore(data); const tier=tierOf(total);
+        const ov=data.fortunes.find(f=>f.key==='overall')||data.fortunes[0];
+        const W=540,H=950,dpr=2,cx=W/2;
+        const cv=document.createElement('canvas'); cv.width=W*dpr; cv.height=H*dpr;
+        const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr); ctx.textAlign='center';
+        const g=ctx.createLinearGradient(0,0,0,H);
+        g.addColorStop(0,'#FFF1CE'); g.addColorStop(.55,'#FFFDF9'); g.addColorStop(1,'#FFE0E6');
+        ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+        ctx.save(); ctx.shadowColor='rgba(224,169,46,.28)'; ctx.shadowBlur=34; ctx.shadowOffsetY=14;
+        ctx.fillStyle='#FFFFFF'; roundRect(ctx,40,64,W-80,H-128,40); ctx.fill(); ctx.restore();
+        ctx.fillStyle='#E0A92E'; ctx.font='700 22px Pretendard, sans-serif'; ctx.fillText('🔮 peak · 오늘의 운세', cx,132);
+        ctx.fillStyle='#7A7290'; ctx.font='600 18px Pretendard, sans-serif'; ctx.fillText(prettyDate(), cx,168);
+        ctx.font='86px serif'; ctx.fillText(tier.e, cx,278);
+        ctx.fillStyle='#4A4458'; ctx.font='30px Jua, Pretendard, sans-serif'; ctx.fillText(`${p.nickname}님의 종합운세`, cx,334);
+        ctx.fillStyle='#E0A92E'; ctx.font='96px Jua, Pretendard, sans-serif'; ctx.fillText(`${total}점`, cx,440);
+        const sc=Math.round(avg); let star=''; for(let i=0;i<5;i++) star+= i<sc?'⭐':'☆';
+        ctx.font='32px serif'; ctx.fillText(star, cx,496);
+        ctx.fillStyle='#F26B85'; ctx.font='30px Jua, Pretendard, sans-serif'; ctx.fillText(tier.t, cx,552);
+        ctx.fillStyle='#FFF6E0'; roundRect(ctx,80,596,W-160,150,28); ctx.fill();
+        ctx.fillStyle='#7A7290'; ctx.font='600 19px Pretendard, sans-serif';
+        ctx.fillText(`행운템   ${ov.luckyItem}`, cx,640);
+        ctx.fillText(`행운색   ${ov.luckyColor}`, cx,682);
+        ctx.fillText(`행운숫자   ${ov.luckyNumber}`, cx,724);
+        ctx.fillStyle='#A487C9'; ctx.font='600 18px Pretendard, sans-serif';
+        ctx.fillText('나도 오늘의 운세 뽑기 🍀', cx, 836);
+        ctx.fillStyle='#B5AEC4'; ctx.font='500 15px Pretendard, sans-serif';
+        ctx.fillText(shareUrl().replace(/^https?:\/\//,''), cx, 866);
+        cv.toBlob(blob=>{
+          if(!blob){ toast('이미지 저장에 실패했어요'); return; }
+          const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+          a.download=`peak_운세_${todayKey()}.png`; a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),1500); toast('이미지를 저장했어요! 📸');
+        },'image/png');
+      }catch(e){ toast('이미지 저장에 실패했어요'); }
     }
 
     /* ---- 사람 추가 / 관리 ---- */
@@ -663,6 +747,8 @@
       });
       $('#drawBack').addEventListener('click',()=>renderHome());
       $('#goHomeBtn').addEventListener('click',()=>renderHome());
+      $('#shareBtn').addEventListener('click',shareResult);
+      $('#saveImgBtn').addEventListener('click',saveResultImage);
       $('#brandBtn').addEventListener('click',()=>{ if(currentPerson()) renderHome(); });
 
       $('#manageBtn').addEventListener('click',openManage);
