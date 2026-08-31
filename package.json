@@ -4,6 +4,6 @@
   "private": true,
   "description": "peak - 오늘의 운세 뽑기 (정적 사이트). 아래 devDependencies는 로컬 스크린샷/검증용 개발 도구이며 배포 사이트(index.html)에는 사용되지 않습니다.",
   "devDependencies": {
-    "puppeteer-core": "^23.11.1"
+    "puppeteer-core": "^25.9.0"
   }
 }
